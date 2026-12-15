@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#1e3a8a">
-  <title>Registro de Abonos</title>
+  <title>Cupos Chiva</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -140,14 +140,30 @@
       background: linear-gradient(135deg, #ef4444, #dc2626);
     }
 
+    /* Estilos nuevos para el resumen (contador + total) */
+    .resumen {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      margin-top: 8px;
+      border-top: 2px solid #334155;
+      gap: 10px;
+    }
+    .count {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      font-weight: 600;
+      background: #0f172a;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
     .total {
-      text-align: right;
       font-size: 1.1rem;
       font-weight: 700;
       color: #4ade80;
-      padding-top: 14px;
-      margin-top: 4px;
-      border-top: 2px solid #334155;
+      text-align: right;
     }
 
     .empty {
@@ -157,28 +173,6 @@
       font-size: 0.9rem;
     }
 
-    .fab {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: #fff;
-      font-size: 28px;
-      font-weight: 300;
-      box-shadow: 0 6px 20px rgba(59,130,246,0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      border: none;
-      padding: 0;
-    }
-    .fab:active { transform: scale(0.93); }
-
-    /* En pantallas grandes (tablet/escritorio) centramos y limitamos ancho */
     @media (min-width: 600px) {
       body { max-width: 480px; margin: 0 auto; }
     }
@@ -203,24 +197,37 @@
   <div class="card">
     <h2>Lista de abonos</h2>
     <div id="list"><div class="empty">Cargando...</div></div>
-    <div id="total" class="total"></div>
+    
+    <!-- Aquí va el contador y el total -->
+    <div id="resumen" class="resumen" style="display: none;">
+      <div id="count" class="count">0 registros</div>
+      <div id="total" class="total"></div>
+    </div>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    // ⬇️ PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE
-    const firebaseConfig = {
-      apiKey: "TU_API_KEY",
-      authDomain: "TU_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://TU_PROJECT_ID-default-rtdb.firebaseio.com",
-      projectId: "TU_PROJECT_ID",
-      storageBucket: "TU_PROJECT_ID.firebasestorage.app",
-      messagingSenderId: "TU_SENDER_ID",
-      appId: "TU_APP_ID",
-      databaseURL:"https://registro-bonos-default-rtdb.firebaseio.com/",
-    };
+    // ⬇️ CONFIGURACIÓN DE FIREBASE (Corregido: databaseURL duplicado eliminado)
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyDn6HazVQ2lVAl-eNvbuwLqJikv4uYIOb4",
+  authDomain: "registro-bonos.firebaseapp.com",
+  projectId: "registro-bonos",
+  storageBucket: "registro-bonos.firebasestorage.app",
+  messagingSenderId: "859308027224",
+  appId: "1:859308027224:web:be9f7b7b8dbd3783d5c92d",
+  databaseURL: "https://registro-bonos-default-rtdb.firebaseio.com/",
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
@@ -233,7 +240,13 @@
       if (!name) { alert('Falta el nombre'); return; }
       if (!amount || amount <= 0) { alert('Falta un monto válido'); return; }
 
-      ref.push({ name, amount, time: Date.now() });
+      ref.push({ name, amount, time: Date.now() }).then(() => {
+        // Mensaje de confirmación
+        alert('¡Qué chimba Leodoro! 🐴💨');
+      }).catch((error) => {
+        alert('Error al guardar: ' + error.message);
+      });
+
       document.getElementById('name').value = '';
       document.getElementById('amount').value = '';
       document.getElementById('name').focus();
@@ -242,11 +255,13 @@
     ref.on('value', snapshot => {
       const data = snapshot.val();
       const listEl = document.getElementById('list');
+      const resumenEl = document.getElementById('resumen');
       const totalEl = document.getElementById('total');
+      const countEl = document.getElementById('count');
 
       if (!data) {
         listEl.innerHTML = '<div class="empty">Aún no hay registros</div>';
-        totalEl.textContent = '';
+        resumenEl.style.display = 'none';
         return;
       }
 
@@ -254,6 +269,7 @@
 
       let html = '';
       let total = 0;
+      const count = entries.length;
 
       entries.forEach(([id, item]) => {
         total += item.amount;
@@ -272,7 +288,11 @@
       });
 
       listEl.innerHTML = html;
+      
+      // Mostrar contador y total
+      resumenEl.style.display = 'flex';
       totalEl.textContent = `Total: $${total.toLocaleString('es-CO')}`;
+      countEl.textContent = `${count} ${count === 1 ? 'registro' : 'registros'}`;
     });
 
     function edit(id, oldName, oldAmount) {
