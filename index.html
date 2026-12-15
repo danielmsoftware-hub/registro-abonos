@@ -140,7 +140,6 @@
       background: linear-gradient(135deg, #ef4444, #dc2626);
     }
 
-    /* Estilos nuevos para el resumen (contador + total) */
     .resumen {
       display: flex;
       justify-content: space-between;
@@ -198,7 +197,6 @@
     <h2>Lista de abonos</h2>
     <div id="list"><div class="empty">Cargando...</div></div>
     
-    <!-- Aquí va el contador y el total -->
     <div id="resumen" class="resumen" style="display: none;">
       <div id="count" class="count">0 registros</div>
       <div id="total" class="total"></div>
@@ -209,25 +207,15 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    // ⬇️ CONFIGURACIÓN DE FIREBASE (Corregido: databaseURL duplicado eliminado)
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-const firebaseConfig = {
-  apiKey: "AIzaSyDn6HazVQ2lVAl-eNvbuwLqJikv4uYIOb4",
-  authDomain: "registro-bonos.firebaseapp.com",
-  projectId: "registro-bonos",
-  storageBucket: "registro-bonos.firebasestorage.app",
-  messagingSenderId: "859308027224",
-  appId: "1:859308027224:web:be9f7b7b8dbd3783d5c92d",
-  databaseURL: "https://registro-bonos-default-rtdb.firebaseio.com/",
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+    const firebaseConfig = {
+      apiKey: "AIzaSyDn6HazVQ2lVAl-eNvbuwLqJikv4uYIOb4",
+      authDomain: "registro-bonos.firebaseapp.com",
+      databaseURL: "https://registro-bonos-default-rtdb.firebaseio.com/",
+      projectId: "registro-bonos",
+      storageBucket: "registro-bonos.firebasestorage.app",
+      messagingSenderId: "859308027224",
+      appId: "1:859308027224:web:be9f7b7b8dbd3783d5c92d"
+    };
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
@@ -241,7 +229,6 @@ const app = initializeApp(firebaseConfig);
       if (!amount || amount <= 0) { alert('Falta un monto válido'); return; }
 
       ref.push({ name, amount, time: Date.now() }).then(() => {
-        // Mensaje de confirmación
         alert('¡Qué chimba Leodoro! 🐴💨');
       }).catch((error) => {
         alert('Error al guardar: ' + error.message);
@@ -288,8 +275,6 @@ const app = initializeApp(firebaseConfig);
       });
 
       listEl.innerHTML = html;
-      
-      // Mostrar contador y total
       resumenEl.style.display = 'flex';
       totalEl.textContent = `Total: $${total.toLocaleString('es-CO')}`;
       countEl.textContent = `${count} ${count === 1 ? 'registro' : 'registros'}`;
